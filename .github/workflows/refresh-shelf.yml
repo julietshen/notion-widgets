@@ -1,0 +1,28 @@
+name: Refresh bookshelf
+
+on:
+  schedule:
+    - cron: "0 8 * * *"   # daily, ~midnight PT
+  workflow_dispatch:       # and a manual "Run workflow" button
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Refresh shelf from Notion Library
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: node scripts/refresh-shelf.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "shelf-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add bookshelf.html
+          git diff --cached --quiet || git commit -m "Refresh bookshelf from Notion Library"
+          git push

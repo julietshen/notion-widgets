@@ -49,13 +49,24 @@
   </div>
 
 <script>
-// ── Edit this list, or ask Claude to refresh it, as your reading changes ──
-// Most recent first; shows up to 3. isbn drives the real cover (leave "" to force the styled fallback).
+// ── Auto-refreshed nightly from your Notion Library (GitHub Action). ──
+// Safe to hand-edit too — just keep the BOOKS_START / BOOKS_END markers.
+/* BOOKS_START */
 const BOOKS = [
-  { title:"The Secret History", author:"Donna Tartt", isbn:"9781400031702", color:"#3a2e28" },
-  { title:"Pachinko",           author:"Min Jin Lee", isbn:"9781455563920", color:"#2d3a33" },
-  { title:"If We Were Villains", author:"M. L. Rio",   isbn:"9781250095282", color:"#2a2f3b" },
+  {
+    "title": "The Secret History",
+    "author": "Donna Tartt",
+    "cover": "https://covers.openlibrary.org/b/id/744854-L.jpg",
+    "color": "#3a2e28"
+  },
+  {
+    "title": "Pachinko",
+    "author": "Min Jin Lee",
+    "cover": "https://covers.openlibrary.org/b/id/8044605-L.jpg",
+    "color": "#2d3a33"
+  }
 ];
+/* BOOKS_END */
 
 const shelf = document.getElementById("books");
 BOOKS.slice(0,3).forEach(b => {
@@ -66,13 +77,13 @@ BOOKS.slice(0,3).forEach(b => {
   fb.style.setProperty("--c", b.color);
   fb.innerHTML = `<span class="t">${b.title}</span><span class="a">${b.author}</span>`;
   el.appendChild(fb);
-  if (b.isbn) {
+  if (b.cover) {
     const img = document.createElement("img");
     img.className = "cover";
     img.alt = b.title + " cover";
     img.loading = "lazy";
     img.onerror = () => img.remove(); // fall back to the styled cover
-    img.src = `https://covers.openlibrary.org/b/isbn/${b.isbn}-L.jpg?default=false`;
+    img.src = b.cover;
     el.appendChild(img);
   }
   shelf.appendChild(el);

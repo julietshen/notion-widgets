@@ -25,6 +25,7 @@
   .temp{font-family:var(--disp); font-size:34px; line-height:1; font-variant-numeric:tabular-nums}
   .cond{margin-top:3px; font-size:14px; color:var(--gold); font-weight:600}
   .city{margin-top:2px; font-size:12px; color:var(--muted); letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .meta{margin-top:4px; font-size:11px; color:#8c7d64; font-variant-numeric:tabular-nums}
 
   /* ---------- animated icons (pure CSS) ---------- */
   .sun,.moon{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%)}
@@ -75,6 +76,7 @@
       <div class="temp" id="temp">—</div>
       <div class="cond" id="cond">Loading…</div>
       <div class="city" id="city"></div>
+      <div class="meta" id="meta"></div>
     </div>
   </div>
 
@@ -103,13 +105,16 @@ async function load(){
   let lat=37.77, lon=-122.42, city="";
   try{ const g=await (await fetch("https://ipapi.co/json/")).json(); if(g.latitude){lat=g.latitude; lon=g.longitude; city=g.city||"";} }catch{}
   try{
-    const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit`;
-    const c=(await (await fetch(u)).json()).current;
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day,apparent_temperature&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto&temperature_unit=fahrenheit`;
+    const j=await (await fetch(u)).json();
+    const c=j.current, d=j.daily;
     const [type,label]=mapWx(c.weather_code, c.is_day);
     document.getElementById("icon").innerHTML=ICONS[type]||ICONS.cloud;
     document.getElementById("temp").textContent=Math.round(c.temperature_2m)+"°";
     document.getElementById("cond").textContent=label;
     document.getElementById("city").textContent=city;
+    document.getElementById("meta").textContent=
+      `Feels ${Math.round(c.apparent_temperature)}°  ·  H ${Math.round(d.temperature_2m_max[0])}°  L ${Math.round(d.temperature_2m_min[0])}°`;
   }catch(e){ document.getElementById("cond").textContent="Weather unavailable"; }
 }
 load();

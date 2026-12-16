@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gujarati Flashcards</title>
+<style>
+  :root{
+    --ground:#10140F; --card:#191F18; --face:#212A20; --face-hi:#27311F;
+    --ink:#ECE6D6; --muted:#8E9680; --line:#303B2D;
+    --emerald:#3E7D60; --emerald-2:#58A882; --gold:#C2A24E; --sapphire:#5E8196; --garnet:#9A5560;
+    --guj:"Noto Sans Gujarati","Mukta Vaani","Shruti","Nirmala UI",serif;
+    --disp:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:var(--ui); color:var(--ink); background:var(--ground);
+    display:flex; align-items:center; justify-content:center; padding:14px;
+  }
+  .deck{
+    width:100%; max-width:360px; background:var(--card);
+    border:1px solid var(--line); border-radius:18px; padding:18px 18px 15px;
+    box-shadow:0 1px 0 #ffffff0a inset, 0 18px 40px -22px #000;
+  }
+  .top{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px}
+  .lang{font-family:var(--guj); font-size:15px; letter-spacing:.14em; color:var(--emerald-2); font-weight:600}
+  .dir{
+    font-family:var(--ui); font-size:12px; font-weight:600; letter-spacing:.03em;
+    color:#bcd2dd; background:#5e819622; border:1px solid #5e819644;
+    padding:5px 11px; border-radius:999px; cursor:pointer;
+  }
+  .dir:hover{background:#5e819636}
+  .card{
+    position:relative; background:var(--face); border:1px solid var(--line);
+    border-radius:14px; min-height:208px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; padding:24px 18px;
+    cursor:pointer; user-select:none; transition:border-color .15s, background .15s;
+  }
+  .card:hover{border-color:#3f5238; background:var(--face-hi)}
+  .card:focus-visible{outline:2px solid var(--emerald-2); outline-offset:2px}
+  .eyebrow{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-bottom:14px}
+  .term{font-family:var(--guj); font-size:34px; line-height:1.28; font-weight:600; color:var(--ink); text-wrap:balance}
+  .term.latin{font-family:var(--disp); font-style:italic; font-weight:500}
+  .sub{margin-top:9px; font-size:16px; color:var(--gold); font-weight:600}
+  .hint{position:absolute; bottom:11px; font-size:11px; color:#6d7462; letter-spacing:.05em}
+  .reveal .hint{display:none}
+  .row{display:flex; gap:10px; margin-top:12px}
+  .btn{
+    flex:1; font-family:var(--ui); font-size:14px; font-weight:600; letter-spacing:.02em;
+    padding:11px 10px; border-radius:11px; border:1px solid var(--line); background:#1f271d;
+    color:var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px;
+  }
+  .btn:hover{background:#262f22}
+  .btn.again{color:var(--muted)}
+  .btn.got{background:var(--emerald); border-color:var(--emerald); color:#f3fbf5}
+  .btn.got:hover{background:#468b6b}
+  .btn:focus-visible{outline:2px solid var(--emerald-2); outline-offset:2px}
+  .foot{display:flex; align-items:center; gap:10px; margin-top:14px}
+  .bar{flex:1; height:7px; border-radius:999px; background:#262f22; overflow:hidden}
+  .fill{height:100%; width:0; background:linear-gradient(90deg,var(--gold),var(--emerald)); transition:width .35s}
+  .count{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .count b{color:var(--ink)}
+  .reset{font-size:11px; color:#6d7462; background:none; border:none; cursor:pointer; text-decoration:underline; padding:2px}
+  .reset:hover{color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <div class="deck" role="group" aria-label="Gujarati flashcards">
+    <div class="top">
+      <span class="lang">ગુજરાતી</span>
+      <button class="dir" id="dir" aria-label="Switch direction">ગુ → EN</button>
+    </div>
+    <div class="card" id="card" tabindex="0" role="button" aria-label="Flashcard, tap to reveal">
+      <div class="eyebrow" id="eyebrow">tap to reveal</div>
+      <div class="term" id="term">—</div>
+      <div class="sub" id="sub"></div>
+      <div class="hint">tap the card</div>
+    </div>
+    <div class="row">
+      <button class="btn again" id="again" aria-label="Didn't know it">↺ Again</button>
+      <button class="btn got" id="got" aria-label="Got it">✓ Got it</button>
+    </div>
+    <div class="foot">
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <span class="count"><b id="known">0</b> / <span id="total">0</span> known</span>
+    </div>
+    <div style="text-align:center;margin-top:8px"><button class="reset" id="resetBtn">reset progress</button></div>
+  </div>
+
+<script>
+const WORDS = [
+  ["કેમ છો","kem chho","how are you"],["આભાર","aabhaar","thank you"],
+  ["પાણી","paani","water"],["ઘર","ghar","home, house"],["કુટુંબ","kutumb","family"],
+  ["પ્રેમ","prem","love"],["ખાવું","khaavu","to eat"],["સરસ","saras","nice, good"],
+  ["સાસુ","saasu","mother-in-law"],["સસરા","sasara","father-in-law"],
+  ["ફોઈ","foi","father's sister (aunt)"],["કાકા","kaka","paternal uncle"],
+  ["કાકી","kaki","paternal aunt"],["દાદા","dada","grandfather"],["દાદી","dadi","grandmother"],
+  ["નણંદ","nanand","husband's sister"],["દિયર","diyar","husband's younger brother"],
+  ["જેઠ","jeth","husband's elder brother"],["જમવું","jamvu","to eat (a meal)"],
+  ["સ્વાદિષ્ટ","swaadisht","delicious"],["રોટલી","rotli","flatbread"],
+  ["શાક","shaak","vegetable dish"],["ભાત","bhaat","rice"],["ચા","chaa","tea"],
+  ["આવજો","aavjo","goodbye"],["મજામાં","majaama","doing well"],
+  ["તમે કેમ છો?","tame kem chho?","how are you? (formal)"],
+  ["તમે જમ્યા?","tame jamya?","have you eaten?"],
+  ["જમવા ચાલો","jamva chaalo","come, let's eat"],
+  ["બહુ સ્વાદિષ્ટ છે","bahu swaadisht chhe","it's very delicious"],
+  ["મને બહુ ભાવ્યું","mane bahu bhaavyu","I really liked it"],
+  ["પેટ ભરાઈ ગયું","pet bharai gayu","I'm full"],
+  ["બસ, આભાર","bas, aabhaar","that's enough, thank you"],
+  ["હું મદદ કરું?","hu madad karu?","can I help?"],
+  ["ધીમે બોલો","dhime bolo","please speak slowly"],
+  ["ફરીથી કહો","farithi kaho","please say it again"],
+  ["જય શ્રી કૃષ્ણ","Jai Shree Krishna","traditional hello"],
+  ["મને માફ કરો","mane maaf karo","excuse me / sorry"],
+  ["હું તમને પ્રેમ કરું છું","hu tamne prem karu chhu","I love you"],
+  ["તમને મળીને આનંદ થયો","tamne maline aanand thayo","nice to meet you"],
+  ["મારું નામ ... છે","maaru naam ... chhe","my name is ..."],
+  ["મને ગુજરાતી શીખવી છે","mane gujarati shikhvi chhe","I want to learn Gujarati"],
+];
+const KEY="guj-flash-known-v1";
+let known = new Set(JSON.parse(localStorage.getItem(KEY)||"[]"));
+let gu2en = true, order = [], pos = 0, revealed = false;
+
+const $=id=>document.getElementById(id);
+function shuffle(){ order = WORDS.map((_,i)=>i).sort(()=>Math.random()-0.5); pos=0; }
+function next(){ pos=(pos+1)%order.length; revealed=false; render(); }
+function cur(){ return WORDS[order[pos]]; }
+
+function render(){
+  const [gu,rom,en]=cur();
+  $("total").textContent=WORDS.length;
+  $("known").textContent=known.size;
+  $("fill").style.width=(known.size/WORDS.length*100)+"%";
+  $("dir").textContent = gu2en ? "ગુ → EN" : "EN → ગુ";
+  const card=$("card"), term=$("term"), sub=$("sub"), eyebrow=$("eyebrow");
+  card.classList.toggle("reveal",revealed);
+  if(!revealed){
+    eyebrow.textContent = gu2en ? "Gujarati" : "English";
+    if(gu2en){ term.className="term"; term.textContent=gu; sub.textContent=rom; }
+    else { term.className="term latin"; term.textContent=en; sub.textContent=""; }
+  } else {
+    eyebrow.textContent = "Answer";
+    if(gu2en){ term.className="term latin"; term.textContent=en; sub.textContent=rom; }
+    else { term.className="term"; term.textContent=gu; sub.textContent=rom; }
+  }
+  if(known.has(order[pos])) eyebrow.textContent += " · known";
+}
+function save(){ localStorage.setItem(KEY,JSON.stringify([...known])); }
+
+$("card").onclick=()=>{ revealed=!revealed; render(); };
+$("card").onkeydown=e=>{ if(e.key===" "||e.key==="Enter"){e.preventDefault(); revealed=!revealed; render();} };
+$("again").onclick=()=>{ known.delete(order[pos]); save(); next(); };
+$("got").onclick=()=>{ known.add(order[pos]); save(); next(); };
+$("dir").onclick=()=>{ gu2en=!gu2en; revealed=false; render(); };
+$("resetBtn").onclick=()=>{ known.clear(); save(); shuffle(); render(); };
+
+shuffle(); render();
+</script>
+</body>
+</html>

@@ -8,38 +8,43 @@
   :root{--ground:#10140F;--card:#191F18;--ink:#ECE6D6;--muted:#8E9680;--line:#303B2D;--emerald:#58A882;--gold:#C2A24E;
     --guj:"Noto Sans Gujarati","Mukta Vaani",serif;--disp:"Iowan Old Style","Palatino Linotype",Georgia,serif;--ui:system-ui,-apple-system,sans-serif;}
   *{box-sizing:border-box}body{margin:0;font-family:var(--ui);background:var(--ground);color:var(--ink);padding:40px 20px;line-height:1.6}
-  .wrap{max-width:620px;margin:0 auto}
+  .wrap{max-width:640px;margin:0 auto}
   h1{font-family:var(--guj);font-weight:600;font-size:34px;margin:0 0 4px}
   .sub{color:var(--muted);margin:0 0 28px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px}
-  .card h2{font-family:var(--disp);font-style:italic;font-size:22px;margin:0 0 6px;color:var(--gold)}
-  .card p{color:var(--muted);margin:0 0 14px;font-size:15px}
-  a.btn{display:inline-block;font-weight:600;font-size:14px;color:#0f140f;background:var(--emerald);border-radius:999px;padding:9px 16px;text-decoration:none;margin-right:8px}
-  a.btn.ghost{background:transparent;color:var(--emerald);border:1px solid #58a88255}
+  .set{margin-bottom:26px}
+  .set h2{font-family:var(--disp);font-style:italic;font-size:21px;margin:0 0 2px;color:var(--gold)}
+  .set .for{color:var(--muted);font-size:13px;margin:0 0 12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  a.btn{font-weight:600;font-size:14px;color:#0f140f;background:var(--emerald);border-radius:999px;padding:9px 16px;text-decoration:none}
+  a.btn.brown{background:#C78A57}
   code{background:#0c0f0b;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:13px;color:#cdd6c2}
-  .note{color:var(--muted);font-size:13px;margin-top:26px}
+  .note{color:var(--muted);font-size:13px;margin-top:22px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>ગુજરાતી widgets</h1>
-  <p class="sub">Self-contained Gujarati learning widgets — embed the links below in Notion.</p>
+  <p class="sub">Self-contained Gujarati learning widgets, in two palettes. Embed the links in Notion with <code>/embed</code>.</p>
 
-  <div class="card">
-    <h2>Flashcards</h2>
-    <p>Your vocabulary as a tappable deck. GU↔EN, flip to reveal, progress saves locally.</p>
-    <a class="btn" href="./flashcards.html">Open</a>
-    <a class="btn ghost" href="./flashcards.html" target="_blank" rel="noopener">New tab ↗</a>
+  <div class="set">
+    <h2>Green</h2>
+    <p class="for">for the homepage</p>
+    <div class="row">
+      <a class="btn" href="./green/flashcards.html">Flashcards</a>
+      <a class="btn" href="./green/greeting.html">Greeting &amp; clock</a>
+    </div>
   </div>
 
-  <div class="card">
-    <h2>Greeting &amp; clock</h2>
-    <p>A time-aware Gujarati greeting, live date &amp; time, and a rotating practice tip.</p>
-    <a class="btn" href="./greeting.html">Open</a>
-    <a class="btn ghost" href="./greeting.html" target="_blank" rel="noopener">New tab ↗</a>
+  <div class="set">
+    <h2>Brown</h2>
+    <p class="for">for the Learn Gujarati page (matches the haveli cover)</p>
+    <div class="row">
+      <a class="btn brown" href="./brown/flashcards.html">Flashcards</a>
+      <a class="btn brown" href="./brown/greeting.html">Greeting &amp; clock</a>
+    </div>
   </div>
 
-  <p class="note">To embed in Notion: type <code>/embed</code>, paste the widget URL, and press Create embed.</p>
+  <p class="note">To embed: type <code>/embed</code> in Notion, paste a URL, Create embed.</p>
 </div>
 </body>
 </html>

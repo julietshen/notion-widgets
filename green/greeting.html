@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gujarati Greeting</title>
+<style>
+  :root{
+    --ground:#10140F; --panel:#171C16; --ink:#ECE6D6; --muted:#8E9680; --line:#2C362A;
+    --umber:#58A882; --umber-2:#58A882; --gold:#C2A24E; --sand:#7D9DB0;
+    --guj:"Noto Sans Gujarati","Mukta Vaani","Shruti","Nirmala UI",serif;
+    --disp:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:var(--ui); color:var(--ink); background:var(--ground); padding:14px}
+  .banner{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    display:flex; gap:0; overflow:hidden; box-shadow:0 18px 40px -24px #000;
+  }
+  .panel{flex:1; padding:22px 26px; min-width:0}
+  .panel.right{border-left:1px solid var(--line); text-align:right}
+  .eyebrow{display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--muted); font-weight:600}
+  .right .eyebrow{justify-content:flex-end}
+  .dot{width:6px; height:6px; border-radius:50%; background:var(--umber)}
+  .right .dot{background:var(--gold)}
+  .greet{margin:14px 0 6px; line-height:1.15; text-wrap:balance}
+  .greet .gu{font-family:var(--guj); font-size:40px; font-weight:600; color:var(--ink)}
+  .greet .en{font-family:var(--disp); font-style:italic; font-size:26px; color:var(--gold); margin-left:6px}
+  .rom{font-size:14px; color:var(--muted); letter-spacing:.02em}
+  .clock{margin-top:16px; font-size:14px; color:var(--sand); font-variant-numeric:tabular-nums}
+  .tip{margin:14px 0 8px; font-family:var(--disp); font-size:25px; line-height:1.3; color:var(--ink); text-wrap:balance}
+  .tipsub{font-size:14px; color:var(--muted)}
+  .cta{display:inline-flex; align-items:center; gap:8px; margin-top:16px; font-size:13px; font-weight:600;
+    color:#17110a; background:var(--umber); border-radius:999px; padding:9px 16px; text-decoration:none}
+  .cta:hover{background:#4c9774}
+  @media (max-width:620px){
+    .banner{flex-direction:column}
+    .panel.right{border-left:none; border-top:1px solid var(--line); text-align:left}
+    .right .eyebrow{justify-content:flex-start}
+    .greet .gu{font-size:32px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <div class="banner">
+    <div class="panel left">
+      <div class="eyebrow"><span class="dot"></span> A Gujarati greeting</div>
+      <div class="greet"><span class="gu" id="gu">—</span><span class="en" id="en"></span></div>
+      <div class="rom" id="rom"></div>
+      <div class="clock" id="clock"></div>
+    </div>
+    <div class="panel right">
+      <div class="eyebrow"><span class="dot"></span> Today's practice tip</div>
+      <div class="tip" id="tip">—</div>
+      <div class="tipsub">Words, phrases, and conversation — all in one place.</div>
+      <a class="cta" id="cta" href="https://app.notion.com/p/0d84e25965a283be83f481f80862bd72" target="_top">Open my tracker →</a>
+    </div>
+  </div>
+
+<script>
+const GREETINGS = [
+  { h:[5,11],  gu:"સુપ્રભાત", rom:"suprabhaat", en:"Good morning." },
+  { h:[11,16], gu:"શુભ બપોર", rom:"shubh bapor", en:"Good afternoon." },
+  { h:[16,20], gu:"શુભ સાંજ", rom:"shubh saanj", en:"Good evening." },
+  { h:[20,24], gu:"શુભ રાત્રિ", rom:"shubh raatri", en:"Good night." },
+  { h:[0,5],   gu:"શુભ રાત્રિ", rom:"shubh raatri", en:"Good night." },
+];
+const TIPS = [
+  "Ten minutes a day beats one long weekend session.",
+  "Say each new word out loud three times — your mouth learns too.",
+  "Learn the Gujarati word for what's on your plate tonight.",
+  "Text Daniel one phrase today and see if he smiles.",
+  "Greet his family in Gujarati — they will light up.",
+  "Review yesterday's five words before adding new ones.",
+  "Pick one in-law term and use it this week.",
+];
+function pad(n){ return String(n).padStart(2,"0"); }
+function render(){
+  const d = new Date();
+  const h = d.getHours();
+  const g = GREETINGS.find(x => h>=x.h[0] && h<x.h[1]) || GREETINGS[0];
+  document.getElementById("gu").textContent = g.gu;
+  document.getElementById("en").textContent = g.en;
+  document.getElementById("rom").textContent = g.rom;
+  const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  let hr=d.getHours()%12; if(hr===0) hr=12;
+  const ampm=d.getHours()<12?"AM":"PM";
+  document.getElementById("clock").textContent =
+    `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()} · ${hr}:${pad(d.getMinutes())} ${ampm}`;
+  const doy = Math.floor((d - new Date(d.getFullYear(),0,0)) / 86400000);
+  document.getElementById("tip").textContent = TIPS[doy % TIPS.length];
+}
+render();
+setInterval(render, 15000);
+</script>
+</body>
+</html>

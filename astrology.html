@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Natal Chart</title>
+<style>
+  :root{
+    --bg:#191919; --ink:#ECECEC; --dim:#d2d2d2; --muted:#8c8c8c; --line:#2d2d2d;
+    --disp:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg); font-family:var(--ui); color:var(--ink); padding:14px 16px;
+    display:flex; justify-content:center}
+  table{border-collapse:collapse; width:100%; max-width:480px}
+  td{border:1px solid var(--line); padding:13px 16px; vertical-align:middle}
+  .vlabel{width:30px; padding:0; text-align:center; border-top:none; border-bottom:none; border-left:none}
+  .vlabel span{writing-mode:vertical-rl; transform:rotate(180deg); letter-spacing:.34em; font-size:11px; color:var(--muted)}
+  .sign{font-size:16px; color:var(--ink); white-space:nowrap}
+  .planet{font-size:13.5px; letter-spacing:.1em; color:var(--dim); white-space:nowrap}
+  .planet .g{display:inline-block; width:22px; font-size:16px; color:#bdbdbd; text-align:center}
+  .house{text-align:center; font-family:var(--disp); font-size:25px; color:var(--dim); width:58px}
+</style>
+</head>
+<body>
+  <table id="chart"></table>
+
+<script>
+// ── Your natal placements. Edit here, or ask Claude to recompute from birth data. ──
+const CHART = [
+  { planet:"Jupiter",   glyph:"♃",  sign:"Libra",       house:1 },
+  { planet:"Moon",      glyph:"☽",  sign:"Virgo",       house:1 },
+  { planet:"Ascendant", glyph:"AC", sign:"Virgo",       house:1 },
+  { planet:"Mercury",   glyph:"☿",  sign:"Sagittarius", house:3 },
+  { planet:"Sun",       glyph:"☉",  sign:"Scorpio",     house:3 },
+  { planet:"Pluto",     glyph:"♇",  sign:"Scorpio",     house:3 },
+  { planet:"Venus",     glyph:"♀",  sign:"Capricorn",   house:4 },
+  { planet:"Uranus",    glyph:"♅",  sign:"Capricorn",   house:5 },
+  { planet:"Neptune",   glyph:"♆",  sign:"Capricorn",   house:5 },
+  { planet:"Saturn",    glyph:"♄",  sign:"Aquarius",    house:5 },
+  { planet:"Mars",      glyph:"♂",  sign:"Cancer",      house:11 },
+];
+
+const starts = (i,key) => i===0 || CHART[i][key] !== CHART[i-1][key];
+const runLen = (i,key) => { let n=0; for(let j=i;j<CHART.length&&CHART[j][key]===CHART[i][key];j++) n++; return n; };
+
+let html = "";
+for (let i=0;i<CHART.length;i++){
+  const c = CHART[i];
+  html += "<tr>";
+  if (i===0) html += `<td class="vlabel" rowspan="${CHART.length}"><span>SIGNS</span></td>`;
+  if (starts(i,"sign")) html += `<td class="sign" rowspan="${runLen(i,"sign")}">${c.sign}</td>`;
+  html += `<td class="planet"><span class="g">${c.glyph}</span> ${c.planet.toUpperCase()}</td>`;
+  if (starts(i,"house")) html += `<td class="house" rowspan="${runLen(i,"house")}">${c.house}</td>`;
+  html += "</tr>";
+}
+document.getElementById("chart").innerHTML = html;
+</script>
+</body>
+</html>

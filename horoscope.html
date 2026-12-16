@@ -6,7 +6,7 @@
 <title>Your Sky Today</title>
 <style>
   :root{
-    --bg:#191919; --ink:#ECECEC; --dim:#cfcfcf; --muted:#8c8c8c; --line:#2d2d2d;
+    --bg:#191919; --ink:#ECECEC; --dim:#cfcfcf; --muted:#8c8c8c; --faint:#6f6f6f; --line:#2d2d2d;
     --disp:"Iowan Old Style","Palatino Linotype",Georgia,serif;
     --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
   }
@@ -14,68 +14,81 @@
   html,body{margin:0}
   body{background:var(--bg); font-family:var(--ui); color:var(--ink);
     display:flex; justify-content:center; padding:16px}
-  .card{width:100%; max-width:390px}
+  .card{width:100%; max-width:400px}
   .head{display:flex; align-items:baseline; justify-content:space-between; gap:12px}
   .eyebrow{font-size:11px; letter-spacing:.2em; color:var(--muted); font-weight:600}
   .date{font-size:12px; color:var(--muted); white-space:nowrap}
-  .lede{margin-top:12px; font-size:14px; letter-spacing:.01em; color:var(--dim)}
-  .lede b{color:var(--ink); font-weight:600}
-  .rule{height:1px; background:var(--line); margin:13px 0 15px}
-  .reading{font-family:var(--disp); font-size:18.5px; line-height:1.52; color:var(--ink); text-wrap:pretty}
-  .foot{margin-top:16px; font-size:12px; color:var(--muted); display:flex; align-items:center; gap:7px}
+  .season{margin-top:12px; font-size:12.5px; color:var(--muted); letter-spacing:.01em}
+  .today{margin-top:5px; font-size:14px; color:var(--dim)}
+  .today b{color:var(--ink); font-weight:600}
+  .rule{height:1px; background:var(--line); margin:14px 0 15px}
+  .reading{font-family:var(--disp); font-size:18.5px; line-height:1.55; color:var(--ink); text-wrap:pretty}
+  .tone{font-family:var(--disp); font-style:italic; font-size:15px; line-height:1.5; color:var(--muted); margin-top:12px; text-wrap:pretty}
+  .foot{margin-top:16px; font-size:12px; color:var(--faint); display:flex; align-items:center; gap:7px}
   .foot .em{filter:grayscale(1) brightness(1.5) contrast(.9); font-size:14px}
 </style>
 </head>
 <body>
   <div class="card">
     <div class="head"><span class="eyebrow">YOUR SKY TODAY</span><span class="date" id="date"></span></div>
-    <div class="lede" id="lede"></div>
+    <div class="season" id="season"></div>
+    <div class="today" id="today"></div>
     <div class="rule"></div>
     <div class="reading" id="reading">…</div>
+    <div class="tone" id="tone"></div>
     <div class="foot" id="foot"></div>
   </div>
 
 <script>
 const SIGNS = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
-const ASC = "Virgo"; // whole-sign houses count from here
-// Juliet's natal placements by sign
+const ASC = "Virgo"; // whole-sign houses count from the rising sign
 const NATAL = { Scorpio:["Sun","Pluto"], Virgo:["Moon","Ascendant"], Sagittarius:["Mercury"],
   Capricorn:["Venus","Uranus","Neptune"], Aquarius:["Saturn"], Libra:["Jupiter"], Cancer:["Mars"] };
-const THEME = {1:"self & body",2:"worth & resources",3:"mind & voice",4:"home & roots",5:"romance & making",
-  6:"work & health",7:"partnership",8:"intimacy & transformation",9:"meaning & distance",10:"calling & reputation",
-  11:"friends & hopes",12:"rest & the inner world"};
+const THEME = {1:"self and body",2:"worth and resources",3:"mind and voice",4:"home and roots",5:"romance and making",
+  6:"work and health",7:"partnership",8:"intimacy and transformation",9:"meaning and distance",10:"calling and reputation",
+  11:"friends and hopes",12:"rest and the inner world"};
+
 const READING = {
-  Aries:"The Moon charges through your 8th house — intimacy, shared resources, the things kept behind locked doors. Something wants to be shared or surrendered. Let the intensity move through you rather than around you.",
-  Taurus:"The Moon opens your 9th house of distance and meaning. That restlessness is a craving for a bigger view — read something, plan something, lift your eyes off the daily grind.",
-  Gemini:"The Moon crosses your 10th house — your public face and ambitions. People are watching more than usual. Lead with competence; the Virgo in you already knows the details cold.",
-  Cancer:"The Moon lights your 11th house, right over your natal Mars. Your drive turns social — rally the group, champion someone, text the friend who gets it. Protective energy, well spent on your people.",
-  Leo:"The Moon slips into your 12th house, the quiet back room of the psyche. Lower the volume. Rest, dream, and don't mistake retreat for defeat — you're refilling the well.",
-  Virgo:"The Moon comes home to your rising sign, over your natal Moon. This is your own ground — you feel most yourself today, emotions close to the surface and honest. Tend the small things; your body keeps the score.",
-  Libra:"The Moon moves through your 2nd house, over lucky Jupiter. A good day to value yourself — in money, in comfort, in what you'll no longer settle for. Abundance likes a clear yes.",
-  Scorpio:"The Moon travels your 3rd house, brushing your Scorpio Sun and Pluto. Conversations go deep fast and your words carry weight. Say the true thing — and notice what people reveal when you do.",
-  Sagittarius:"The Moon settles into your 4th house of home and roots, over your Mercury. The mind turns inward and toward family. A good night for honest talk at the kitchen table, or just being where you feel safe.",
-  Capricorn:"The Moon lights your 5th house — romance, play, creation — right over your Venus, Uranus, and Neptune. Let yourself want something beautiful, and be a little unpredictable about it. Make something just because.",
-  Aquarius:"The Moon works through your 6th house, over steady Saturn. Structure feels good today — a cleared inbox, a real meal, a walked mile. Discipline is a love language you speak fluently.",
-  Pisces:"The Moon crosses your 7th house of the other — partners, companions, the mirror they hold up. Someone's showing you something about yourself today. Receive it gently; you don't have to fix it on the spot.",
+  Aries:"Today the Moon moves through your eighth house, the territory of intimacy, shared resources, and the things kept behind locked doors. You may feel a pull toward depth that small talk cannot satisfy. Something wants to be shared, merged, or quietly surrendered. Let the intensity pass through you rather than around you, and notice where you are holding on out of habit instead of real need.",
+  Taurus:"The Moon opens your ninth house of meaning, travel, and the longer view. That low restlessness is really a hunger for a wider horizon. Feed it with a book, a plan, or a conversation that stretches you past the daily grind. Your Virgo mind wants the facts, but today it is the larger story that will actually move you.",
+  Gemini:"The Moon crosses the top of your chart, the tenth house of calling and reputation. You are more visible than usual, so lead with the competence that comes to you so naturally. The details you track without effort are exactly what other people are quietly relying on. Let the work speak, and resist the urge to over explain it.",
+  Cancer:"The Moon lights your eleventh house and crosses your natal Mars, turning your drive outward toward the collective. This is a day to rally people, champion a cause, or reach the friend who truly understands you. Your protective instinct runs strong now, so aim it at the ones worth defending. Belonging is not softness, it is fuel.",
+  Leo:"The Moon slips into your twelfth house, the quiet room behind everything. The world can wait a few hours. Rest, dream, write it down, or simply sit with whatever surfaces once you stop performing. This is not avoidance, it is maintenance. You are refilling a well that other people drink from more than they realize.",
+  Virgo:"The Moon comes home to your rising sign and your natal Moon, so you feel unusually like yourself today. Emotions sit close to the surface and ask to be met honestly. Tend to the small physical things, because your body has been keeping score of everything your mind quietly manages. Offer yourself the same careful attention you give so freely to everyone else.",
+  Libra:"The Moon passes through your second house and over generous Jupiter, drawing your attention to worth. Not only money, but comfort, taste, and the standard you refuse to drop below. Let yourself receive something good without flinching or earning it first. Abundance tends to find the people who can say a clear and uncomplicated yes.",
+  Scorpio:"The Moon travels your third house and brushes your Scorpio Sun and Pluto, charging your words with unusual weight. Conversations go deep quickly, and you see the subtext that everyone else talks around. Say the true thing, even softly. Then watch how much other people reveal once you have made it safe to be real.",
+  Sagittarius:"The Moon settles into your fourth house and over your Mercury, turning the mind toward home and lineage. Your thoughts want roots today more than flight. It is a good evening for an honest talk at the kitchen table, or for simply being where you feel safe. What you say in private will land far deeper than anything said in public.",
+  Capricorn:"The Moon lights your fifth house and your cluster of Venus, Uranus, and Neptune, the most romantic and inventive corner of your chart. Let yourself want something beautiful, and be a little unpredictable in how you reach for it. Make something for no reason beyond the pleasure of making it. Play is never frivolous for you, it is where your imagination finally gets to breathe.",
+  Aquarius:"The Moon works through your sixth house and over steady Saturn, and structure feels unusually satisfying. A cleared inbox, a real meal, a mile walked. You speak the language of discipline fluently, so use it as care today rather than as a measuring stick. Small repeated acts of attention are quietly building something that will last.",
+  Pisces:"The Moon crosses your seventh house, the house of the other. Partners and close companions become mirrors, showing you something about yourself that you cannot quite see head on. Receive what they reflect gently, without rushing to fix it or defend yourself. Not every feeling that surfaces inside a relationship needs solving today. Some of it only needs to be witnessed.",
 };
 
+function phaseTone(name){
+  if(name.includes("New")) return "The new Moon favors beginnings made quietly, before they ever need to be explained.";
+  if(name.includes("Full")) return "Under the full Moon, something reaches its peak and asks to be seen clearly, not managed.";
+  if(name.includes("Waning")||name.includes("Last")) return "The waning Moon favors release. You are allowed to let something go without ceremony.";
+  return "The waxing Moon rewards patient building. Today, add one deliberate brick.";
+}
+
 const RAD=Math.PI/180, sind=x=>Math.sin(x*RAD), cosd=x=>Math.cos(x*RAD), rev=x=>((x%360)+360)%360;
-function moonLongitude(){
-  const d = Date.now()/86400000 - 10956.0;
-  const ws=282.9404+4.70935e-5*d, Ms=rev(356.0470+0.9856002585*d), Ls=rev(ws+Ms);
-  const N=rev(125.1228-0.0529538083*d), i=5.1454, w=rev(318.0634+0.1643573223*d), e=0.054900, a=60.2666;
-  const M=rev(115.3654+13.0649929509*d);
+function sunLongitude(){
+  const d=Date.now()/86400000-10956.0;
+  const w=282.9404+4.70935e-5*d, M=rev(356.0470+0.9856002585*d), e=0.016709;
   let E=M+(180/Math.PI)*e*sind(M)*(1+e*cosd(M));
-  E=E-(E-(180/Math.PI)*e*sind(E)-M)/(1-e*cosd(E));
-  const x=a*(cosd(E)-e), y=a*Math.sqrt(1-e*e)*sind(E);
-  const r=Math.sqrt(x*x+y*y), v=rev(Math.atan2(y,x)/RAD);
-  const xe=r*(cosd(N)*cosd(v+w)-sind(N)*sind(v+w)*cosd(i));
-  const ye=r*(sind(N)*cosd(v+w)+cosd(N)*sind(v+w)*cosd(i));
+  const xv=cosd(E)-e, yv=Math.sqrt(1-e*e)*sind(E);
+  return rev(rev(Math.atan2(yv,xv)/RAD)+w);
+}
+function moonLongitude(){
+  const d=Date.now()/86400000-10956.0;
+  const ws=282.9404+4.70935e-5*d, Ms=rev(356.0470+0.9856002585*d), Ls=rev(ws+Ms);
+  const N=rev(125.1228-0.0529538083*d), i=5.1454, w=rev(318.0634+0.1643573223*d), e=0.0549, a=60.2666;
+  const M=rev(115.3654+13.0649929509*d);
+  let E=M+(180/Math.PI)*e*sind(M)*(1+e*cosd(M)); E=E-(E-(180/Math.PI)*e*sind(E)-M)/(1-e*cosd(E));
+  const x=a*(cosd(E)-e), y=a*Math.sqrt(1-e*e)*sind(E), r=Math.sqrt(x*x+y*y), v=rev(Math.atan2(y,x)/RAD);
+  const xe=r*(cosd(N)*cosd(v+w)-sind(N)*sind(v+w)*cosd(i)), ye=r*(sind(N)*cosd(v+w)+cosd(N)*sind(v+w)*cosd(i));
   let lon=rev(Math.atan2(ye,xe)/RAD);
   const Lm=rev(M+w+N), D=rev(Lm-Ls), F=rev(Lm-N);
-  lon += -1.274*sind(M-2*D)+0.658*sind(2*D)-0.186*sind(Ms)-0.059*sind(2*M-2*D)
-       -0.057*sind(M-2*D+Ms)+0.053*sind(M+2*D)+0.046*sind(2*D-Ms)+0.041*sind(M-Ms)
-       -0.035*sind(D)-0.031*sind(M+Ms)-0.015*sind(2*F-2*D)+0.011*sind(M-4*D);
+  lon+=-1.274*sind(M-2*D)+0.658*sind(2*D)-0.186*sind(Ms)-0.059*sind(2*M-2*D)-0.057*sind(M-2*D+Ms)+0.053*sind(M+2*D)+0.046*sind(2*D-Ms)+0.041*sind(M-Ms)-0.035*sind(D)-0.031*sind(M+Ms)-0.015*sind(2*F-2*D)+0.011*sind(M-4*D);
   return rev(lon);
 }
 function moonPhase(){
@@ -87,21 +100,24 @@ function moonPhase(){
   for(const [l,n,em] of t) if(age<l) return {name:n,em,illum};
 }
 const ord=n=>{const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
+const houseOf=si=>((si-SIGNS.indexOf(ASC)+12)%12)+1;
 
 const d=new Date();
 const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
 document.getElementById("date").textContent=`${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
 
-const si=Math.floor(moonLongitude()/30);
-const sign=SIGNS[si];
-const house=((si - SIGNS.indexOf(ASC) + 12) % 12) + 1;
-const here=NATAL[sign];
-document.getElementById("lede").innerHTML =
-  `☽ Moon in <b>${sign}</b> — your <b>${ord(house)}</b> house of ${THEME[house]}` +
-  (here ? `, over your natal <b>${here.join(" & ")}</b>.` : ".");
-document.getElementById("reading").textContent = READING[sign];
+const ssi=Math.floor(sunLongitude()/30), sunSign=SIGNS[ssi], sunHouse=houseOf(ssi);
+const msi=Math.floor(moonLongitude()/30), moonSign=SIGNS[msi], moonHouse=houseOf(msi), here=NATAL[moonSign];
 const m=moonPhase();
+
+document.getElementById("season").textContent =
+  `This season, the Sun lights your ${ord(sunHouse)} house of ${THEME[sunHouse]}.`;
+document.getElementById("today").innerHTML =
+  `Today the Moon is in <b>${moonSign}</b>, your <b>${ord(moonHouse)}</b> house` +
+  (here ? `, over your natal <b>${here.join(" and ")}</b>.` : ".");
+document.getElementById("reading").textContent = READING[moonSign];
+document.getElementById("tone").textContent = phaseTone(m.name);
 document.getElementById("foot").innerHTML = `<span class="em">${m.em}</span> ${m.name} · ${m.illum}% lit`;
 </script>
 </body>

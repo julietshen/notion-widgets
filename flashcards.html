@@ -6,9 +6,9 @@
 <title>Gujarati Flashcards</title>
 <style>
   :root{
-    --ground:#10140F; --card:#191F18; --face:#212A20; --face-hi:#27311F;
-    --ink:#ECE6D6; --muted:#8E9680; --line:#303B2D;
-    --emerald:#3E7D60; --emerald-2:#58A882; --gold:#C2A24E; --sapphire:#5E8196; --garnet:#9A5560;
+    --ground:#14100B; --card:#1E1710; --face:#271E14; --face-hi:#2E2317;
+    --ink:#ECE0CE; --muted:#A08C6C; --line:#392E20;
+    --emerald:#A86B3C; --emerald-2:#C78A57; --gold:#C6A657; --sapphire:#CBB084; --garnet:#B5725A;
     --guj:"Noto Sans Gujarati","Mukta Vaani","Shruti","Nirmala UI",serif;
     --disp:"Iowan Old Style","Palatino Linotype",Georgia,serif;
     --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -28,41 +28,41 @@
   .lang{font-family:var(--guj); font-size:15px; letter-spacing:.14em; color:var(--emerald-2); font-weight:600}
   .dir{
     font-family:var(--ui); font-size:12px; font-weight:600; letter-spacing:.03em;
-    color:#bcd2dd; background:#5e819622; border:1px solid #5e819644;
+    color:#e6d5ad; background:#cbb08420; border:1px solid #cbb08444;
     padding:5px 11px; border-radius:999px; cursor:pointer;
   }
-  .dir:hover{background:#5e819636}
+  .dir:hover{background:#cbb08436}
   .card{
     position:relative; background:var(--face); border:1px solid var(--line);
     border-radius:14px; min-height:208px; display:flex; flex-direction:column;
     align-items:center; justify-content:center; text-align:center; padding:24px 18px;
     cursor:pointer; user-select:none; transition:border-color .15s, background .15s;
   }
-  .card:hover{border-color:#3f5238; background:var(--face-hi)}
+  .card:hover{border-color:#4d3c27; background:var(--face-hi)}
   .card:focus-visible{outline:2px solid var(--emerald-2); outline-offset:2px}
   .eyebrow{font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin-bottom:14px}
   .term{font-family:var(--guj); font-size:34px; line-height:1.28; font-weight:600; color:var(--ink); text-wrap:balance}
   .term.latin{font-family:var(--disp); font-style:italic; font-weight:500}
   .sub{margin-top:9px; font-size:16px; color:var(--gold); font-weight:600}
-  .hint{position:absolute; bottom:11px; font-size:11px; color:#6d7462; letter-spacing:.05em}
+  .hint{position:absolute; bottom:11px; font-size:11px; color:#83724f; letter-spacing:.05em}
   .reveal .hint{display:none}
   .row{display:flex; gap:10px; margin-top:12px}
   .btn{
     flex:1; font-family:var(--ui); font-size:14px; font-weight:600; letter-spacing:.02em;
-    padding:11px 10px; border-radius:11px; border:1px solid var(--line); background:#1f271d;
+    padding:11px 10px; border-radius:11px; border:1px solid var(--line); background:#251D13;
     color:var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:7px;
   }
-  .btn:hover{background:#262f22}
+  .btn:hover{background:#2d2318}
   .btn.again{color:var(--muted)}
   .btn.got{background:var(--emerald); border-color:var(--emerald); color:#f3fbf5}
-  .btn.got:hover{background:#468b6b}
+  .btn.got:hover{background:#965a2f}
   .btn:focus-visible{outline:2px solid var(--emerald-2); outline-offset:2px}
   .foot{display:flex; align-items:center; gap:10px; margin-top:14px}
-  .bar{flex:1; height:7px; border-radius:999px; background:#262f22; overflow:hidden}
+  .bar{flex:1; height:7px; border-radius:999px; background:#2a2013; overflow:hidden}
   .fill{height:100%; width:0; background:linear-gradient(90deg,var(--gold),var(--emerald)); transition:width .35s}
   .count{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
   .count b{color:var(--ink)}
-  .reset{font-size:11px; color:#6d7462; background:none; border:none; cursor:pointer; text-decoration:underline; padding:2px}
+  .reset{font-size:11px; color:#83724f; background:none; border:none; cursor:pointer; text-decoration:underline; padding:2px}
   .reset:hover{color:var(--muted)}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>

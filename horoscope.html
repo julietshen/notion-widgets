@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scorpio · Daily</title>
+<style>
+  :root{
+    --bg:#191919; --ink:#ECECEC; --dim:#cfcfcf; --muted:#8c8c8c; --line:#2d2d2d;
+    --disp:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg); font-family:var(--ui); color:var(--ink);
+    display:flex; justify-content:center; padding:16px}
+  .card{width:100%; max-width:384px}
+  .head{display:flex; align-items:baseline; justify-content:space-between; gap:12px}
+  .sign{font-size:14px; letter-spacing:.2em; font-weight:600}
+  .date{font-size:12px; color:var(--muted); white-space:nowrap}
+  .moon{margin-top:8px; font-size:12.5px; color:var(--muted); letter-spacing:.02em; display:flex; align-items:center; gap:7px}
+  .moon .em{filter:grayscale(1) brightness(1.5) contrast(.9); font-size:15px}
+  .rule{height:1px; background:var(--line); margin:14px 0 16px}
+  .reading{font-family:var(--disp); font-size:19px; line-height:1.5; color:var(--ink); text-wrap:pretty}
+  .foot{margin-top:16px; font-size:11px; color:#6f6f6f; letter-spacing:.03em}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head"><span class="sign">♏ SCORPIO</span><span class="date" id="date"></span></div>
+    <div class="moon" id="moon"></div>
+    <div class="rule"></div>
+    <div class="reading" id="reading">…</div>
+    <div class="foot" id="foot"></div>
+  </div>
+
+<script>
+const READINGS = [
+  "Something you've kept below the surface wants air today. Let a little of it show — the right person is paying attention.",
+  "You're reading the room better than anyone. Trust the quiet signal over the loud one.",
+  "A small act of honesty clears a fog you've been squinting through for weeks.",
+  "Resist the urge to control the outcome. What you loosen your grip on comes back softer.",
+  "Your intensity is a gift when it's aimed. Choose one thing today that's worthy of it.",
+  "An old feeling resurfaces — not to haunt you, but to finally be understood. Sit with it.",
+  "You don't owe anyone the full map of your interior. Keep one room just for yourself.",
+  "The conversation you've been avoiding is lighter than you fear. Go first.",
+  "Power today is patience. Let someone else overplay their hand.",
+  "A door you thought was closed was only unlatched. Push gently.",
+  "You see the subtext everyone missed. Name it kindly and watch things shift.",
+  "Rest is not surrender. Let the deep water go still before you dive again.",
+  "Someone's loyalty proves itself in a small, unglamorous way today. Notice it.",
+  "Transformation rarely announces itself. The quiet choice you make now is the turning point.",
+  "Guard your energy like the treasure it is. Not every request deserves a yes.",
+  "Your gut got there before your logic did. Follow the hunch one more step.",
+  "Let yourself want something openly today. Desire, once named, loses its power to haunt.",
+  "A secret kept too long grows heavy. Set down the one that was never yours to carry.",
+  "You're magnetic right now — be deliberate about what you draw closer.",
+  "Forgiveness today is for you, not them. Loosen the grip and feel your hands open.",
+  "The thing you're afraid is 'too much' is exactly what this moment is asking for.",
+  "Depth over speed. The slow answer is the true one today.",
+  "An ending you've been mourning makes room for something you haven't dared to picture.",
+  "Your privacy is sacred — but one trusted person is waiting for you to let them in.",
+  "Channel the restlessness into making something, not into confrontation. Build from the heat.",
+  "You can always tell when someone's performing. Today, reward the ones who are simply real.",
+  "The truth you've been circling is ready. Say it plainly, then breathe.",
+  "Let the water carry you a while. Not everything needs to be solved by nightfall.",
+];
+
+function moonPhase(){
+  const synodic = 29.530588853;
+  const ref = Date.UTC(2000,0,6,18,14) / 86400000;
+  const age = (((Date.now()/86400000 - ref) % synodic) + synodic) % synodic;
+  const illum = Math.round((1 - Math.cos(2*Math.PI*age/synodic)) / 2 * 100);
+  const table = [[1.8,"New Moon","🌑"],[5.5,"Waxing Crescent","🌒"],[9.2,"First Quarter","🌓"],
+    [12.9,"Waxing Gibbous","🌔"],[16.6,"Full Moon","🌕"],[20.3,"Waning Gibbous","🌖"],
+    [24,"Last Quarter","🌗"],[27.7,"Waning Crescent","🌘"],[30,"New Moon","🌑"]];
+  for (const [lim,name,em] of table) if (age < lim) return {name,em,illum};
+}
+
+const d = new Date();
+const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+document.getElementById("date").textContent = `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
+const m = moonPhase();
+document.getElementById("moon").innerHTML = `<span class="em">${m.em}</span> ${m.name} · ${m.illum}% lit`;
+const doy = Math.floor((d - new Date(d.getFullYear(),0,0)) / 86400000);
+document.getElementById("reading").textContent = READINGS[doy % READINGS.length];
+document.getElementById("foot").textContent = "A new reading each day.";
+</script>
+</body>
+</html>

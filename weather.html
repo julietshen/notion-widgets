@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Weather</title>
+<style>
+  :root{
+    --bg:#191919; --card:#1C1A17; --line:#322b20; --ink:#ECE0CE; --muted:#A08C6C;
+    --gold:#D7B55A; --sun:#E8B84B; --cloud:#B9AE98; --rain:#7FA6C4; --snow:#CFE0EA; --bolt:#F0C544;
+    --disp:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    --ui:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg); font-family:var(--ui); color:var(--ink);
+    display:flex; align-items:center; justify-content:center; padding:12px}
+  .card{
+    width:100%; max-width:340px; background:var(--card); border:1px solid var(--line);
+    border-radius:16px; padding:16px 18px; display:flex; align-items:center; gap:16px;
+    box-shadow:0 16px 36px -22px #000;
+  }
+  .icon{flex:0 0 66px; width:66px; height:66px; position:relative}
+  .info{min-width:0}
+  .temp{font-family:var(--disp); font-size:34px; line-height:1; font-variant-numeric:tabular-nums}
+  .cond{margin-top:3px; font-size:14px; color:var(--gold); font-weight:600}
+  .city{margin-top:2px; font-size:12px; color:var(--muted); letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  /* ---------- animated icons (pure CSS) ---------- */
+  .sun,.moon{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%)}
+  .sun{width:30px; height:30px; border-radius:50%; background:radial-gradient(circle at 40% 35%,#ffdd82,var(--sun));
+    box-shadow:0 0 14px #e8b84b66; animation:pulse 3s ease-in-out infinite}
+  .sun::before{content:""; position:absolute; inset:-13px; border-radius:50%;
+    background:
+      conic-gradient(from 0deg, transparent 0 18deg, var(--sun) 18deg 22deg, transparent 22deg 45deg,
+      transparent 45deg 63deg, var(--sun) 63deg 67deg, transparent 67deg 90deg,
+      transparent 90deg 108deg, var(--sun) 108deg 112deg, transparent 112deg 135deg,
+      transparent 135deg 153deg, var(--sun) 153deg 157deg, transparent 157deg 180deg,
+      transparent 180deg 198deg, var(--sun) 198deg 202deg, transparent 202deg 225deg,
+      transparent 225deg 243deg, var(--sun) 243deg 247deg, transparent 247deg 270deg,
+      transparent 270deg 288deg, var(--sun) 288deg 292deg, transparent 292deg 315deg,
+      transparent 315deg 333deg, var(--sun) 333deg 337deg, transparent 337deg 360deg);
+    -webkit-mask:radial-gradient(circle, transparent 15px, #000 15px); mask:radial-gradient(circle, transparent 15px, #000 15px);
+    opacity:.85; animation:spin 14s linear infinite}
+  .moon{width:28px; height:28px; border-radius:50%; background:#e9e2cf;
+    box-shadow:9px 5px 0 -2px var(--card), 0 0 14px #e9e2cf44; animation:pulse 4s ease-in-out infinite}
+
+  .cloud{position:absolute; width:42px; height:16px; background:var(--cloud); border-radius:10px;
+    top:34px; left:12px; animation:drift 5s ease-in-out infinite}
+  .cloud::before{content:""; position:absolute; width:18px; height:18px; border-radius:50%; background:var(--cloud); top:-9px; left:7px}
+  .cloud::after{content:""; position:absolute; width:13px; height:13px; border-radius:50%; background:var(--cloud); top:-6px; left:22px}
+  .partly .sun{width:22px; height:22px; top:34%; left:38%}
+  .partly .sun::before{inset:-10px; -webkit-mask:radial-gradient(circle, transparent 11px, #000 11px); mask:radial-gradient(circle, transparent 11px, #000 11px)}
+  .partly .cloud{top:38px; left:16px; width:38px}
+
+  .drop{position:absolute; width:2px; height:8px; border-radius:2px; background:var(--rain); top:50px; animation:fall 1.1s linear infinite}
+  .flake{position:absolute; width:5px; height:5px; color:var(--snow); top:49px; animation:snowfall 2.2s linear infinite}
+  .flake::before{content:"❄"; position:absolute; font-size:7px; line-height:1}
+  .bolt{position:absolute; top:48px; left:28px; width:12px; height:16px; background:var(--bolt);
+    clip-path:polygon(55% 0,10% 58%,45% 58%,30% 100%,90% 42%,52% 42%); animation:flash 2.4s steps(1) infinite}
+
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+  @keyframes drift{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+  @keyframes fall{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(13px);opacity:0}}
+  @keyframes snowfall{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translateY(14px) rotate(180deg);opacity:0}}
+  @keyframes flash{0%,46%,54%,100%{opacity:.25}48%,52%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon" id="icon"></div>
+    <div class="info">
+      <div class="temp" id="temp">—</div>
+      <div class="cond" id="cond">Loading…</div>
+      <div class="city" id="city"></div>
+    </div>
+  </div>
+
+<script>
+const ICONS = {
+  sun:    `<div class="sun"></div>`,
+  moon:   `<div class="moon"></div>`,
+  cloud:  `<div class="cloud"></div>`,
+  partly: `<div class="partly"><div class="sun"></div><div class="cloud"></div></div>`,
+  rain:   `<div class="cloud"></div><div class="drop" style="left:20px"></div><div class="drop" style="left:30px;animation-delay:.35s"></div><div class="drop" style="left:40px;animation-delay:.7s"></div>`,
+  snow:   `<div class="cloud"></div><div class="flake" style="left:20px"></div><div class="flake" style="left:31px;animation-delay:.7s"></div><div class="flake" style="left:42px;animation-delay:1.4s"></div>`,
+  thunder:`<div class="cloud"></div><div class="bolt"></div>`,
+  fog:    `<div class="cloud"></div><div class="drop" style="left:18px;height:2px;width:28px;background:var(--cloud);border-radius:2px;top:52px;animation:drift 3s ease-in-out infinite"></div><div class="drop" style="left:18px;height:2px;width:28px;background:var(--cloud);border-radius:2px;top:58px;animation:drift 3.6s ease-in-out infinite reverse"></div>`,
+};
+function mapWx(code, isDay){
+  if(code===0) return [isDay?"sun":"moon","Clear"];
+  if(code===1||code===2) return [isDay?"partly":"cloud","Partly cloudy"];
+  if(code===3) return ["cloud","Overcast"];
+  if(code===45||code===48) return ["fog","Fog"];
+  if(code>=71&&code<=77||code===85||code===86) return ["snow","Snow"];
+  if(code>=95) return ["thunder","Thunderstorm"];
+  if(code>=51&&code<=67||code>=80&&code<=82) return ["rain", code>=80?"Showers":"Rain"];
+  return ["cloud","Cloudy"];
+}
+async function load(){
+  let lat=37.77, lon=-122.42, city="";
+  try{ const g=await (await fetch("https://ipapi.co/json/")).json(); if(g.latitude){lat=g.latitude; lon=g.longitude; city=g.city||"";} }catch{}
+  try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit`;
+    const c=(await (await fetch(u)).json()).current;
+    const [type,label]=mapWx(c.weather_code, c.is_day);
+    document.getElementById("icon").innerHTML=ICONS[type]||ICONS.cloud;
+    document.getElementById("temp").textContent=Math.round(c.temperature_2m)+"°";
+    document.getElementById("cond").textContent=label;
+    document.getElementById("city").textContent=city;
+  }catch(e){ document.getElementById("cond").textContent="Weather unavailable"; }
+}
+load();
+setInterval(load, 10*60*1000);
+</script>
+</body>
+</html>
